@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart Craft - Interactive Chart Builder</title>
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --primary-light: #ede9fe;
+            --bg: #0f0f23;
+            --surface: #1a1a38;
+            --surface-hover: #2d2d5a;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 320px 1fr 320px;
+            grid-template-rows: auto 1fr;
+            height: 100vh;
+            gap: 1px;
+            background: var(--border);
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary) 0%, #a78bfa 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .logo-text h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-hover);
+            border-color: var(--primary);
+        }
+
+        .sidebar {
+            background: var(--surface);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chart-types {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-type {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .chart-type:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .chart-type.active {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .chart-type-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .chart-type-name {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.875rem;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Consolas', monospace;
+        }
+
+        .color-picker-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .color-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .color-swatch.active {
+            border-color: white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        .main-content {
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .canvas-container {
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+        }
+
+        .chart-canvas {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 16/10;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .chart-title {
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .chart-area {
+            width: 100%;
+            height: calc(100% - 60px);
+            position: relative;
+        }
+
+        /* Bar Chart Styles */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 100%;
+            padding: 0 1rem;
+        }
+
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .bar {
+            width: 48px;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+            transform: scaleY(1.02);
+        }
+
+        .bar-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .bar:hover .bar-value {
+            opacity: 1;
+        }
+
+        /* Line Chart Styles */
+        .line-chart {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .line-chart svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Pie Chart Styles */
+        .pie-chart {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            gap: 2rem;
+        }
+
+        .pie-chart svg {
+            width: 240px;
+            height: 240px;
+            filter: drop-shadow(0 4px 20px rgba(0,0,0,0.3));
+        }
+
+        .pie-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .data-panel {
+            background: var(--surface);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .data-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .data-item {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .data-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .data-item-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .data-item-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .data-item-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .data-item-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, #a78bfa 100%);
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        .toggle-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 0.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .export-options {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 280px 1fr;
+            }
+            
+            .data-panel {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">📊</div>
+                <div class="logo-text">
+                    <h1>Chart Craft</h1>
+                    <p>Interactive Chart Builder</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="resetChart()">🔄 Reset</button>
+                <button class="btn btn-primary" onclick="downloadChart()">💾 Export</button>
+            </div>
+        </header>
+
+        <aside class="sidebar">
+            <h3 class="sidebar-title">Chart Type</h3>
+            <div class="chart-types">
+                <div class="chart-type active" data-type="bar" onclick="selectChartType('bar')">
+                    <div class="chart-type-icon">📊</div>
+                    <div class="chart-type-name">Bar</div>
+                </div>
+                <div class="chart-type" data-type="line" onclick="selectChartType('line')">
+                    <div class="chart-type-icon">📈</div>
+                    <div class="chart-type-name">Line</div>
+                </div>
+                <div class="chart-type" data-type="pie" onclick="selectChartType('pie')">
+                    <div class="chart-type-icon">🥧</div>
+                    <div class="chart-type-name">Pie</div>
+                </div>
+                <div class="chart-type" data-type="doughnut" onclick="selectChartType('doughnut')">
+                    <div class="chart-type-icon">🍩</div>
+                    <div class="chart-type-name">Doughnut</div>
+                </div>
+            </div>
+
+            <h3 class="sidebar-title">Chart Data</h3>
+            <div class="form-group">
+                <label>Chart Title</label>
+                <input type="text" id="chartTitle" value="Monthly Sales 2024" oninput="updateChart()">
+            </div>
+            <div class="form-group">
+                <label>Labels (comma separated)</label>
+                <textarea id="chartLabels" oninput="updateChart()">Jan, Feb, Mar, Apr, May, Jun</textarea>
+            </div>
+            <div class="form-group">
+                <label>Values (comma separated)</label>
+                <textarea id="chartValues" oninput="updateChart()">4500, 3200, 5800, 4200, 6500, 7100</textarea>
+            </div>
+
+            <h3 class="sidebar-title">Appearance</h3>
+            <div class="form-group">
+                <label>Primary Color</label>
+                <div class="color-picker-group">
+                    <div class="color-swatch active" style="background: #8b5cf6" onclick="setColor('#8b5cf6')"></div>
+                    <div class="color-swatch" style="background: #3b82f6" onclick="setColor('#3b82f6')"></div>
+                    <div class="color-swatch" style="background: #10b981" onclick="setColor('#10b981')"></div>
+                    <div class="color-swatch" style="background: #f59e0b" onclick="setColor('#f59e0b')"></div>
+                    <div class="color-swatch" style="background: #ef4444" onclick="setColor('#ef4444')"></div>
+                    <div class="color-swatch" style="background: #ec4899" onclick="setColor('#ec4899')"></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Animation</label>
+                <select id="animation" onchange="updateChart()">
+                    <option value="fade">Fade In</option>
+                    <option value="grow" selected>Grow</option>
+                    <option value="bounce">Bounce</option>
+                </select>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="canvas-container">
+                <div class="chart-canvas">
+                    <div class="chart-title" id="displayTitle">Monthly Sales 2024</div>
+                    <div class="chart-area" id="chartArea">
+                        <!-- Chart will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <aside class="data-panel">
+            <h3 class="sidebar-title">Data Summary</h3>
+            <div class="data-list" id="dataList">
+                <!-- Data summary will be rendered here -->
+            </div>
+
+            <h3 class="sidebar-title" style="margin-top: 2rem">Quick Stats</h3>
+            <div class="data-list">
+                <div class="data-item">
+                    <div class="data-item-label">Total</div>
+                    <div class="data-item-value" id="totalValue">31,300</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-item-label">Average</div>
+                    <div class="data-item-value" id="avgValue">5,217</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-item-label">Max</div>
+                    <div class="data-item-value" id="maxValue">7,100</div>
+                </div>
+            </div>
+
+            <div class="export-options">
+                <button class="btn btn-secondary" onclick="exportAsPNG()">PNG</button>
+                <button class="btn btn-secondary" onclick="exportAsSVG()">SVG</button>
+                <button class="btn btn-secondary" onclick="copyData()">Copy</button>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // State
+        let chartType = 'bar';
+        let primaryColor = '#8b5cf6';
+        let chartData = {
+            title: 'Monthly Sales 2024',
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            values: [4500, 3200, 5800, 4200, 6500, 7100]
+        };
+
+        // Color palette
+        const colorPalette = [
+            '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', 
+            '#ef4444', '#ec4899', '#14b8a6', '#f97316'
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateChart();
+        });
+
+        function selectChartType(type) {
+            chartType = type;
+            document.querySelectorAll('.chart-type').forEach(el => {
+                el.classList.toggle('active', el.dataset.type === type);
+            });
+            updateChart();
+        }
+
+        function setColor(color) {
+            primaryColor = color;
+            document.querySelectorAll('.color-swatch').forEach(el => {
+                el.classList.toggle('active', el.style.background === color);
+            });
+            updateChart();
+        }
+
+        function updateChart() {
+            // Get data from inputs
+            chartData.title = document.getElementById('chartTitle').value;
+            chartData.labels = document.getElementById('chartLabels').value.split(',').map(s => s.trim());
+            chartData.values = document.getElementById('chartValues').value.split(',').map(s => parseFloat(s.trim()) || 0);
+
+            // Update display
+            document.getElementById('displayTitle').textContent = chartData.title;
+            
+            // Render chart
+            renderChart();
+            renderDataSummary();
+            updateStats();
+        }
+
+        function renderChart() {
+            const chartArea = document.getElementById('chartArea');
+            
+            switch(chartType) {
+                case 'bar':
+                    renderBarChart(chartArea);
+                    break;
+                case 'line':
+                    renderLineChart(chartArea);
+                    break;
+                case 'pie':
+                    renderPieChart(chartArea, false);
+                    break;
+                case 'doughnut':
+                    renderPieChart(chartArea, true);
+                    break;
+            }
+        }
+
+        function renderBarChart(container) {
+            const maxValue = Math.max(...chartData.values);
+            const html = `
+                <div class="bar-chart">
+                    ${chartData.labels.map((label, i) => {
+                        const height = (chartData.values[i] / maxValue) * 100;
+                        const color = colorPalette[i % colorPalette.length];
+                        return `
+                            <div class="bar-group">
+                                <div class="bar" style="height: ${height}%; background: ${color};">
+                                    <span class="bar-value">${chartData.values[i].toLocaleString()}</span>
+                                </div>
+                                <span class="bar-label">${label}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function renderLineChart(container) {
+            const maxValue = Math.max(...chartData.values);
+            const width = 100;
+            const height = 100;
+            const padding = 10;
+            const points = chartData.values.map((val, i) => {
+                const x = padding + (i / (chartData.values.length - 1)) * (width - padding * 2);
+                const y = height - padding - ((val / maxValue) * (height - padding * 2));
+                return `${x},${y}`;
+            }).join(' ');
+
+            const html = `
+                <div class="line-chart">
+                    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="lineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:${primaryColor};stop-opacity:0.3" />
+                                <stop offset="100%" style="stop-color:${primaryColor};stop-opacity:0" />
+                            </linearGradient>
+                        </defs>
+                        <polygon 
+                            points="${padding},${height - padding} ${points} ${width - padding},${height - padding}"
+                            fill="url(#lineGradient)"
+                        />
+                        <polyline
+                            points="${points}"
+                            fill="none"
+                            stroke="${primaryColor}"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        ${chartData.values.map((val, i) => {
+                            const x = padding + (i / (chartData.values.length - 1)) * (width - padding * 2);
+                            const y = height - padding - ((val / maxValue) * (height - padding * 2));
+                            return `<circle cx="${x}" cy="${y}" r="2" fill="${primaryColor}" />`;
+                        }).join('')}
+                    </svg>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function renderPieChart(container, isDoughnut) {
+            const total = chartData.values.reduce((a, b) => a + b, 0);
+            let currentAngle = -90;
+            const radius = 100;
+            const innerRadius = isDoughnut ? 60 : 0;
+
+            const paths = chartData.values.map((val, i) => {
+                const percentage = val / total;
+                const angle = percentage * 360;
+                const startAngle = currentAngle;
+                const endAngle = currentAngle + angle;
+                currentAngle = endAngle;
+
+                const start = polarToCartesian(120, 120, radius, startAngle);
+                const end = polarToCartesian(120, 120, radius, endAngle);
+                const innerStart = polarToCartesian(120, 120, innerRadius, startAngle);
+                const innerEnd = polarToCartesian(120, 120, innerRadius, endAngle);
+
+                const largeArcFlag = angle > 180 ? 1 : 0;
+                const color = colorPalette[i % colorPalette.length];
+
+                if (isDoughnut) {
+                    return `
+                        <path d="M ${start.x} ${start.y} 
+                                 A ${radius} ${radius} 0 ${largeArcFlag} 1 ${end.x} ${end.y}
+                                 L ${innerEnd.x} ${innerEnd.y}
+                                 A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 0 ${innerStart.x} ${innerStart.y}
+                                 Z"
+                              fill="${color}"
+                              stroke="var(--surface)"
+                              stroke-width="2">
+                        </path>
+                    `;
+                } else {
+                    return `
+                        <path d="M 120 120 
+                                 L ${start.x} ${start.y}
+                                 A ${radius} ${radius} 0 ${largeArcFlag} 1 ${end.x} ${end.y}
+                                 Z"
+                              fill="${color}"
+                              stroke="var(--surface)"
+                              stroke-width="2">
+                        </path>
+                    `;
+                }
+            }).join('');
+
+            const legend = chartData.labels.map((label, i) => {
+                const percentage = ((chartData.values[i] / total) * 100).toFixed(1);
+                const color = colorPalette[i % colorPalette.length];
+                return `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: ${color}"></div>
+                        <span>${label}: ${percentage}%</span>
+                    </div>
+                `;
+            }).join('');
+
+            const html = `
+                <div class="pie-chart">
+                    <svg viewBox="0 0 240 240">
+                        ${paths}
+                    </svg>
+                    <div class="pie-legend">
+                        ${legend}
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+            const angleInRadians = (angleInDegrees * Math.PI) / 180;
+            return {
+                x: centerX + radius * Math.cos(angleInRadians),
+                y: centerY + radius * Math.sin(angleInRadians)
+            };
+        }
+
+        function renderDataSummary() {
+            const dataList = document.getElementById('dataList');
+            const maxValue = Math.max(...chartData.values);
+            
+            const html = chartData.labels.map((label, i) => {
+                const percentage = (chartData.values[i] / maxValue) * 100;
+                const color = colorPalette[i % colorPalette.length];
+                return `
+                    <div class="data-item">
+                        <div class="data-item-header">
+                            <span class="data-item-label">${label}</span>
+                            <span class="data-item-value">${chartData.values[i].toLocaleString()}</span>
+                        </div>
+                        <div class="data-item-bar">
+                            <div class="data-item-bar-fill" style="width: ${percentage}%; background: ${color}"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            dataList.innerHTML = html;
+        }
+
+        function updateStats() {
+            const values = chartData.values;
+            const total = values.reduce((a, b) => a + b, 0);
+            const avg = total / values.length;
+            const max = Math.max(...values);
+            
+            document.getElementById('totalValue').textContent = total.toLocaleString();
+            document.getElementById('avgValue').textContent = Math.round(avg).toLocaleString();
+            document.getElementById('maxValue').textContent = max.toLocaleString();
+        }
+
+        function resetChart() {
+            document.getElementById('chartTitle').value = 'Monthly Sales 2024';
+            document.getElementById('chartLabels').value = 'Jan, Feb, Mar, Apr, May, Jun';
+            document.getElementById('chartValues').value = '4500, 3200, 5800, 4200, 6500, 7100';
+            selectChartType('bar');
+            setColor('#8b5cf6');
+            updateChart();
+        }
+
+        function downloadChart() {
+            // Simple export as text for demo
+            const dataStr = JSON.stringify(chartData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'chart-data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportAsPNG() {
+            alert('PNG export would be implemented with html2canvas library');
+        }
+
+        function exportAsSVG() {
+            const svgElement = document.querySelector('.chart-area svg');
+            if (svgElement) {
+                const svgData = new XMLSerializer().serializeToString(svgElement);
+                const blob = new Blob([svgData], { type: 'image/svg+xml' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'chart.svg';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        function copyData() {
+            const dataText = chartData.labels.map((label, i) => 
+                `${label}: ${chartData.values[i]}`
+            ).join('\n');
+            navigator.clipboard.writeText(dataText);
+            alert('Data copied to clipboard!');
+        }
+    </script>
+</body>
+</html>
